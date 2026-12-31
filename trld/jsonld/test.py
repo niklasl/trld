@@ -148,7 +148,7 @@ def save_report(report_base: dict, reports_dir: Path, results: list):
         report = report_base.copy()
         graph = report[GRAPH]
         assert isinstance(graph, list)
-        graph += results
+        report[GRAPH] = graph + results
         json.dump(report, f, indent=2, ensure_ascii=False)
 
 
