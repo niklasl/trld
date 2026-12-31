@@ -2,6 +2,7 @@ from typing import Dict, List, Optional, Tuple, cast
 
 from ..nq.parser import load
 from ..nq.serializer import serialize
+from ..platform.common import resolve_iri
 from ..platform.io import Input, Output
 from .keys import CONTEXT, ID, TYPE
 from .base import JsonObject
@@ -59,7 +60,7 @@ class TestCase:
         self.expand_context = None
         expand_context: Optional[str] = cast(Optional[str], self.options.get('expandContext'))
         if expand_context:
-            self.expand_context = f'{suitedir}/{expand_context}'
+            self.expand_context = resolve_iri(TESTS_URL + '/', expand_context)
 
         self.context_path = None
         self.compact_context = None
