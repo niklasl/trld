@@ -88,6 +88,12 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
                 traceback.print_exc(-3)
                 eprint()
         else:
+            if tc.expected_error:
+                outcome[ID] = "earl:failed"
+                fails += 1
+                report_failure(tc, expect_data)
+                continue
+
             out_shape = datarepr(out_data)
             expect_shape = datarepr(expect_data) if expect_data is not None else out_shape
 
