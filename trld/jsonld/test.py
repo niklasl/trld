@@ -89,7 +89,7 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
                 eprint()
         else:
             out_shape = datarepr(out_data)
-            expect_shape = datarepr(expect_data) if expect_data else out_shape
+            expect_shape = datarepr(expect_data) if expect_data is not None else out_shape
 
             if out_shape != expect_shape:
                 outcome[ID] = "earl:failed"
@@ -121,7 +121,7 @@ def report_failure(tc, expect_data):
         eprint(f"  Using context: '{tc.context_path}'")
     if tc.expectdoc_path:
         eprint(f"  Expecting: '{tc.expectdoc_path}'")
-    if expect_data:
+    if expect_data is not None:
         eprint(f'  Expected: {expect_data}')
     if tc.expected_error:
         eprint(f'Expected error: {tc.expected_error}')
