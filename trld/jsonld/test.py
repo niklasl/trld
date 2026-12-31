@@ -76,7 +76,7 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
                 else:
                     outcome[ID] = "earl:failed"
                     fails += 1
-                    report_failure(tc, expect_data)
+                    report_failure(tc, None)
                     eprint('>', end=' ')
                     traceback.print_exc(-3)
                     eprint()
