@@ -34,9 +34,6 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
     runs, oks, fails, errors = 0, 0, 0, 0
 
     for tc_data in testsuite['sequence']:
-
-        tc = TestCase(str(suitedir), tc_data)
-
         tc_id = manifest_base + tc_data[ID]
         # one of passed, failed, cantTell, inapplicable, untested
         outcome = {"@id": "earl:cantTell"}
@@ -55,10 +52,11 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
         }
         results.append(result)
 
-        if tc.options.get('specVersion') == JSONLD10:
-            outcome[ID] = "earl:untested"
+        if tc_data.get('option', {}).get('specVersion') == JSONLD10:
+            outcome[ID] = "earl:inapplicable"
             continue
 
+        tc = TestCase(str(suitedir), tc_data)
         runs += 1
         eprint(f"Running TC {tc.testid} - {tc.name}:", end=' ')
 
