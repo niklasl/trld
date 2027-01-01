@@ -15,8 +15,12 @@ def escape_codepoints(s: str, needs_esc: Callable[[int], bool]) -> str:
     return ''.join(fr"\u{ord(c):04X}" if needs_esc(ord(c)) else c for c in s)
 
 
+def _reject_json_constant(value: str):
+    raise ValueError(f'Invalid JSON constant: {value}')
+
+
 def json_decode(s: str) -> object:
-    return json.loads(s)
+    return json.loads(s, parse_constant=_reject_json_constant)
 
 
 def json_encode(o: object, pretty=False, sort_keys=False) -> str:

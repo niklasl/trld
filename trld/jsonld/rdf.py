@@ -6,8 +6,8 @@ from ..rdfterms import (I18N, RDF_DIRECTION, RDF_FIRST, RDF_JSON,
                         RDF_LANGSTRING, RDF_LANGUAGE, RDF_LIST, RDF_NIL,
                         RDF_REST, RDF_TYPE, RDF_VALUE, XSD_BOOLEAN, XSD_DOUBLE,
                         XSD_INTEGER, XSD_STRING)
-from .base import (JsonMap, JsonObject, as_list, is_blank, is_iri, is_lang_tag,
-                   node_equals)
+from .base import (JsonLdError, JsonMap, JsonObject, as_list, is_blank, is_iri,
+                   is_lang_tag, node_equals)
 from .context import InvalidBaseDirectionError
 from .expansion import InvalidLanguageTaggedStringError
 from .flattening import BNodes, NodeMap, make_node_map
@@ -24,6 +24,9 @@ USAGES: str = 'usages'
 
 # TODO: global flag or add to processor
 processing_mode: str = JSONLD11
+
+
+class InvalidJsonLiteralError(JsonLdError): pass
 
 
 class RdfLiteral(NamedTuple):
@@ -489,8 +492,8 @@ def to_jsonld_object(value: RdfObject,
         if literal.datatype == RDF_JSON and processing_mode != JSONLD10:
             try:
                 converted_value = cast(JsonObject, json_decode(literal.value))
-            except:# json.decoder.JSONDecodeError
-                pass
+            except Exception as e:
+                raise InvalidJsonLiteralError(str(e)) from e
             rtype = JSON
         # 2.5.3)
         elif rdf_direction == I18N_DATATYPE and literal.datatype is not None and literal.datatype.startswith(I18N):
