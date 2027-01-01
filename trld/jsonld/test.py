@@ -34,9 +34,6 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
     runs, oks, fails, errors = 0, 0, 0, 0
 
     for tc_data in testsuite['sequence']:
-
-        tc = TestCase(str(suitedir), tc_data)
-
         tc_id = manifest_base + tc_data[ID]
         # one of passed, failed, cantTell, inapplicable, untested
         outcome = {"@id": "earl:cantTell"}
@@ -55,10 +52,11 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
         }
         results.append(result)
 
-        if tc.options.get('specVersion') == JSONLD10:
-            outcome[ID] = "earl:untested"
+        if tc_data.get('option', {}).get('specVersion') == JSONLD10:
+            outcome[ID] = "earl:inapplicable"
             continue
 
+        tc = TestCase(str(suitedir), tc_data)
         runs += 1
         eprint(f"Running TC {tc.testid} - {tc.name}:", end=' ')
 
@@ -76,7 +74,7 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
                 else:
                     outcome[ID] = "earl:failed"
                     fails += 1
-                    report_failure(tc, expect_data)
+                    report_failure(tc, None)
                     eprint('>', end=' ')
                     traceback.print_exc(-3)
                     eprint()
@@ -88,8 +86,14 @@ def run_testsuite(suitefile: Path) -> tuple[list, int, int, int]:
                 traceback.print_exc(-3)
                 eprint()
         else:
+            if tc.expected_error:
+                outcome[ID] = "earl:failed"
+                fails += 1
+                report_failure(tc, expect_data)
+                continue
+
             out_shape = datarepr(out_data)
-            expect_shape = datarepr(expect_data) if expect_data else out_shape
+            expect_shape = datarepr(expect_data) if expect_data is not None else out_shape
 
             if out_shape != expect_shape:
                 outcome[ID] = "earl:failed"
@@ -121,7 +125,7 @@ def report_failure(tc, expect_data):
         eprint(f"  Using context: '{tc.context_path}'")
     if tc.expectdoc_path:
         eprint(f"  Expecting: '{tc.expectdoc_path}'")
-    if expect_data:
+    if expect_data is not None:
         eprint(f'  Expected: {expect_data}')
     if tc.expected_error:
         eprint(f'Expected error: {tc.expected_error}')
@@ -142,7 +146,7 @@ def save_report(report_base: dict, reports_dir: Path, results: list):
         report = report_base.copy()
         graph = report[GRAPH]
         assert isinstance(graph, list)
-        graph += results
+        report[GRAPH] = graph + results
         json.dump(report, f, indent=2, ensure_ascii=False)
 
 
